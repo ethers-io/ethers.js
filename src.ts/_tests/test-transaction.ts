@@ -457,3 +457,38 @@ describe("Tests Transaction Parameters", function() {
 
     }
 });
+
+describe("Tests EIP-7702 Authorization Nonce", function() {
+    // A signed EIP-7702 transaction with one authorization of nonce 2^64 - 1
+    const nonceMax = "0x04f8cd018001843b9aca00830186a09435353535353535353535353535353535353535358080c0f864f8620194353535353535353535353535353535353535353588ffffffffffffffff01a0c05a90aa81924f82ab67eab45ddea9342f5b42a78fce8730f8c2820eb83c8657a0022b09e3b37fbafc6aa66cf75ef911d50afb3a9d12fadc203f3940152815cade01a0e7e52696df7b988c67db05af65de6a1b78a7aad77462d35899f999cf23e74eaea059868f07516d3a345dea7be6e259cf75ccda93b45477da59671d778a3d87e710";
+
+    // A signed EIP-7702 transaction with one authorization of nonce 2^64
+    const nonceOver = "0x04f8ce018001843b9aca00830186a09435353535353535353535353535353535353535358080c0f865f863019435353535353535353535353535353535353535358901000000000000000001a02b2c3d47630f4f8b3547ba8a6c6a111fca214e22c53705c83e1d05416dc1d465a0360dcac5ab6931ec9f86c110b3ded4970b10e3d7a19f15b7bf018a9ae85dc37980a0ff4dc38f53c5b65a2598a17e7ba8dfd0936dfd2524f2782eb4e9a4fcf5a19a58a015a35d350d0a84b9a94b1fc5c8394c48657dc524325b6405c933bd58f7b59dd7";
+
+    it("parses an authorization nonce of 2^64 - 1", function() {
+        const tx = Transaction.from(nonceMax);
+        assert.equal(tx.authorizationList![0].nonce, BigInt("0xffffffffffffffff"));
+        assert.equal(tx.serialized, nonceMax);
+    });
+
+    it("fails to parse an authorization nonce of 2^64", function() {
+        assert.throws(() => {
+            Transaction.from(nonceOver);
+        }, (error: any) => {
+            return (isError(error, "INVALID_ARGUMENT") &&
+                error.message.startsWith("authorization[0]: nonce exceeds uint64"));
+        });
+    });
+
+    it("fails to serialize an authorization nonce of 2^64", function() {
+        const tx = Transaction.from(nonceMax);
+        const auth = tx.authorizationList![0];
+        tx.authorizationList = [ Object.assign({ }, auth, { nonce: BigInt("0x10000000000000000") }) ];
+        assert.throws(() => {
+            tx.unsignedSerialized;
+        }, (error: any) => {
+            return (isError(error, "INVALID_ARGUMENT") &&
+                error.message.startsWith("authorization nonce exceeds uint64"));
+        });
+    });
+});
