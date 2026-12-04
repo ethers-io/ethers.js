@@ -457,3 +457,26 @@ describe("Tests Transaction Parameters", function() {
 
     }
 });
+
+describe("Tests Typed Transaction Signature S", function() {
+    // A signed EIP-1559 transaction, with s in the lower half of the curve order
+    const lowS = "0x02f866018001843b9aca008252089435353535353535353535353535353535353535350180c080a0f57c4c284dece55800048b1097b7088783b87c40fec8e6cf8fda29e6d1d32a34a019b1419fa22014803b826c035eaf54d5c10eb771964db240d028a8559df46d24";
+
+    // The same signature with s replaced by n - s and yParity flipped
+    const highS = "0x02f866018001843b9aca008252089435353535353535353535353535353535353535350180c001a0f57c4c284dece55800048b1097b7088783b87c40fec8e6cf8fda29e6d1d32a34a0e64ebe605ddfeb7fc47d93fca150ab28f9a0257518faedfaefa9b6373241d41d";
+
+    it("parses a typed transaction with a low s", function() {
+        const tx = Transaction.from(lowS);
+        assert.equal(tx.serialized, lowS);
+        assert.equal(tx.from, "0x2c7536E3605D9C16a7a3D7b1898e529396a65c23");
+    });
+
+    it("fails to parse a typed transaction with a high s", function() {
+        assert.throws(() => {
+            Transaction.from(highS);
+        }, (error: any) => {
+            return (isError(error, "INVALID_ARGUMENT") &&
+                error.message.startsWith("non-canonical s"));
+        });
+    });
+});
