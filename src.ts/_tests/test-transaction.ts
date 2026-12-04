@@ -457,3 +457,37 @@ describe("Tests Transaction Parameters", function() {
 
     }
 });
+
+describe("Tests EIP-7702 Transaction Destination", function() {
+    // A signed EIP-7702 transaction to 0x3535...35, with one authorization
+    const withTo = "0x04f8c5018001843b9aca00830186a09435353535353535353535353535353535353535358080c0f85cf85a019435353535353535353535353535353535353535358001a0915066b4ca238553fa51fb92637adb0684b0e864eb137abbd1997c3b3661de1da048db2aa98f27006ceacce51396493c3d57bdc987e03762accf12d5b213952fd201a01c411a5424af2ef0813221e38032df796486541ca01d526220ccc241873f6d12a0636706ff9fe9e7c1baab3c7f5a2557af5597676020bf11e94fc848acb603bed9";
+
+    // The same transaction with an empty destination, signed
+    const withoutTo = "0x04f8b1018001843b9aca00830186a0808080c0f85cf85a019435353535353535353535353535353535353535358001a0915066b4ca238553fa51fb92637adb0684b0e864eb137abbd1997c3b3661de1da048db2aa98f27006ceacce51396493c3d57bdc987e03762accf12d5b213952fd201a012b63effee37e7cad68eaa896edf7d496d881f5ec736a57a4ed4674214fcbf21a04f17e17f6da05e12a8393e52d5a3fb1b2c392200242fbe558b6a9ce4617339c0";
+
+    it("parses an EIP-7702 transaction with a destination", function() {
+        const tx = Transaction.from(withTo);
+        assert.equal(tx.to, "0x3535353535353535353535353535353535353535");
+        assert.equal(tx.serialized, withTo);
+    });
+
+    it("fails to parse an EIP-7702 transaction without a destination", function() {
+        assert.throws(() => {
+            Transaction.from(withoutTo);
+        }, (error: any) => {
+            return (isError(error, "INVALID_ARGUMENT") &&
+                error.message.startsWith("invalid address for transaction type: 4"));
+        });
+    });
+
+    it("fails to serialize an EIP-7702 transaction without a destination", function() {
+        const tx = Transaction.from(withTo);
+        tx.to = null;
+        assert.throws(() => {
+            tx.unsignedSerialized;
+        }, (error: any) => {
+            return (isError(error, "INVALID_ARGUMENT") &&
+                error.message.startsWith("invalid address for transaction type: 4"));
+        });
+    });
+});

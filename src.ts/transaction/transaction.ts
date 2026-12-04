@@ -791,6 +791,9 @@ function _parseEip7702(data: Uint8Array): TransactionLike {
         authorizationList:     handleAuthorizationList(fields[9], "authorizationList"),
     };
 
+    // EIP-7702 transactions cannot create contracts
+    assertArgument(tx.to != null, "invalid address for transaction type: 4", "data", data);
+
     // Unsigned EIP-7702 Transaction
     if (fields.length === 10) { return tx; }
 
@@ -800,13 +803,16 @@ function _parseEip7702(data: Uint8Array): TransactionLike {
 }
 
 function _serializeEip7702(tx: Transaction, sig: null | Signature): string {
+    // EIP-7702 transactions cannot create contracts
+    assertArgument(tx.to != null, "invalid address for transaction type: 4", "tx.to", tx.to);
+
     const fields: Array<any> = [
         formatNumber(tx.chainId, "chainId"),
         formatNumber(tx.nonce, "nonce"),
         formatNumber(tx.maxPriorityFeePerGas || 0, "maxPriorityFeePerGas"),
         formatNumber(tx.maxFeePerGas || 0, "maxFeePerGas"),
         formatNumber(tx.gasLimit, "gasLimit"),
-        (tx.to || "0x"),
+        tx.to,
         formatNumber(tx.value, "value"),
         tx.data,
         formatAccessList(tx.accessList || [ ]),
