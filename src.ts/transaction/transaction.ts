@@ -493,7 +493,10 @@ function _parseEipSignature(tx: TransactionLike, fields: Array<string>): void {
     const r = zeroPadValue(fields[1], 32);
     const s = zeroPadValue(fields[2], 32);
 
+    // Typed transactions came after EIP-2, so s must be in the lower half
+    // of the curve order; only legacy transactions may predate it
     const signature = Signature.from({ r, s, yParity });
+    assertArgument(signature.isValid(), "non-canonical s", "s", fields[2]);
     tx.signature = signature;
 }
 
