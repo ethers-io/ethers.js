@@ -25,6 +25,7 @@ const BN_2 = BigInt(2);
 const BN_27 = BigInt(27)
 const BN_28 = BigInt(28)
 const BN_35 = BigInt(35);
+const BN_MAX_UINT64 = BigInt("0xffffffffffffffff");
 const BN_MAX_UINT = BigInt("0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
 
 const inspect = Symbol.for("nodejs.util.inspect.custom");
@@ -312,9 +313,11 @@ function handleAuthorizationList(value: any, param: string): Array<Authorization
             if (!Array.isArray(auth)) { throw new Error(`authorization[${ i }]: invalid array`); }
             if (auth.length !== 6) { throw new Error(`authorization[${ i }]: wrong length`); }
             if (!auth[1]) { throw new Error(`authorization[${ i }]: null address`); }
+            const nonce = handleUint(auth[2], "nonce");
+            if (nonce > BN_MAX_UINT64) { throw new Error(`authorization[${ i }]: nonce exceeds uint64`); }
             result.push({
                 address: <string>handleAddress(auth[1]),
-                nonce: handleUint(auth[2], "nonce"),
+                nonce,
                 chainId: handleUint(auth[0], "chainId"),
                 signature: Signature.from({
                     yParity: <0 | 1>handleNumber(auth[3], "yParity"),
@@ -354,6 +357,7 @@ function formatAccessList(value: AccessListish): Array<[ string, Array<string> ]
 
 function formatAuthorizationList(value: Array<Authorization>): Array<Array<string | Uint8Array>> {
     return value.map((a) => {
+        assertArgument(getBigInt(a.nonce, "nonce") <= BN_MAX_UINT64, "authorization nonce exceeds uint64", "nonce", a.nonce);
         return [
             formatNumber(a.chainId, "chainId"),
             a.address,
