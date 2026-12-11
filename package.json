@@ -15,7 +15,7 @@
     "@types/node": "22.7.5",
     "aes-js": "4.0.0-beta.5",
     "tslib": "2.7.0",
-    "ws": "8.21.0"
+    "ws": "8.23.1"
   },
   "description": "A complete and compact Ethereum library, for dapps, wallets and any other tools.",
   "devDependencies": {
@@ -23,8 +23,8 @@
     "@types/mocha": "10.0.10",
     "@types/semver": "7.5.8",
     "c8": "7.12.0",
-    "mocha": "11.7.5",
-    "rollup": "4.60.1",
+    "mocha": "12.0.3",
+    "rollup": "4.70.0",
     "semver": "7.6.3",
     "typescript": "5.0.4",
     "uglify-js": "3.19.3"
