@@ -59,7 +59,7 @@ export class EventLog extends Log {
 export class UndecodedEventLog extends Log {
 
     /**
-     *  The error encounted when trying to decode the log.
+     *  The error encountered when trying to decode the log.
      */
     readonly error!: Error;
 

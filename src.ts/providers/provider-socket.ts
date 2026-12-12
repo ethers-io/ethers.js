@@ -114,7 +114,7 @@ export class SocketSubscriber implements Subscriber {
      *  provider.
      */
     async _emit(provider: SocketProvider, message: any): Promise<void> {
-        throw new Error("sub-classes must implemente this; _emit");
+        throw new Error("sub-classes must implement this; _emit");
     }
 }
 
@@ -136,7 +136,7 @@ export class SocketBlockSubscriber extends SocketSubscriber {
 }
 
 /**
- *  A **SocketPendingSubscriber** listens for pending transacitons and emits
+ *  A **SocketPendingSubscriber** listens for pending transactions and emits
  *  ``"pending"`` events.
  */
 export class SocketPendingSubscriber extends SocketSubscriber {
