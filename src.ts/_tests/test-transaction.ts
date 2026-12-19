@@ -3,7 +3,7 @@ import { loadTests } from "./utils.js";
 import type { TestCaseTransaction, TestCaseTransactionTx } from "./types.js";
 
 
-import { isError, Transaction } from "../index.js";
+import { AbstractProvider, FeeData, isError, Network, Transaction, VoidSigner, ZeroAddress } from "../index.js";
 
 
 const BN_0 = BigInt(0);
@@ -403,6 +403,51 @@ describe("Tests Signed Transaction Parsing", function() {
                 // Test cloning
                 tx = tx.clone();
             }
+        });
+    }
+});
+
+describe("AbstractSigner.populateTransaction", function() {
+    class MockProvider extends AbstractProvider {
+        feeData = new FeeData(BigInt(42));
+        feeDataCalls = 0;
+
+        async _detectNetwork(): Promise<Network> { return Network.from("mainnet"); }
+
+        async getFeeData(): Promise<FeeData> {
+            this.feeDataCalls++;
+            return this.feeData;
+        }
+    }
+
+    for (const type of [ 0, 1 ]) {
+        const tx = { type, nonce: 0, gasLimit: 21000 };
+
+        for (const gasPrice of [ BN_0, BigInt(20) ]) {
+            it(`skips getFeeData for type ${ type } with gasPrice ${ gasPrice }`, async function() {
+                const provider = new MockProvider();
+                const signer = new VoidSigner(ZeroAddress, provider);
+                const result = await signer.populateTransaction({ ...tx, gasPrice });
+                assert.equal(provider.feeDataCalls, 0);
+                assert.equal(result.gasPrice, gasPrice);
+            });
+        }
+
+        it(`populates a missing gasPrice for type ${ type }`, async function() {
+            const provider = new MockProvider();
+            const signer = new VoidSigner(ZeroAddress, provider);
+            const result = await signer.populateTransaction(tx);
+            assert.equal(provider.feeDataCalls, 1);
+            assert.equal(result.gasPrice, provider.feeData.gasPrice);
+        });
+
+        it(`rejects type ${ type } when gasPrice is missing and unavailable`, async function() {
+            const provider = new MockProvider();
+            provider.feeData = new FeeData();
+            const signer = new VoidSigner(ZeroAddress, provider);
+            await assert.rejects(signer.populateTransaction(tx), (error) => {
+                return isError(error, "UNSUPPORTED_OPERATION") && error.operation === "getGasPrice";
+            });
         });
     }
 });
