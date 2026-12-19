@@ -293,7 +293,7 @@ export class Result extends Array<any> {
         const value = this[index];
 
         if (value instanceof Error) {
-            throwError(`property ${ JSON.stringify(name) }`, (<any>value).error);
+            throwError(`property ${ JSON.stringify(name) }`, value);
         }
 
         return value;

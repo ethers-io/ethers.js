@@ -4,7 +4,7 @@ import { loadTests } from "./utils.js";
 import type { TestCaseAbi, TestCaseAbiVerbose } from "./types.js";
 
 import {
-    AbiCoder, Interface,
+    AbiCoder, Result, Interface,
     decodeBytes32String, encodeBytes32String
 } from "../index.js";
 
@@ -309,4 +309,23 @@ describe("Tests Legacy ABI formats", function() {
     test("implicitSendExplicitPay", false, true, "payable");
     test("implicitSendExplicitNonpay", false, false, "nonpayable");
     test("implicitAll", false, true, "payable");
+});
+
+describe("Tests Result deferred error preservation", function() {
+    it("preserves underlying error on getValue, named property, and toObject", function() {
+        const original = new Error("boom");
+        const result = Result.fromItems([original], ["bad"]);
+
+        let propErr: any;
+        let getValueErr: any;
+        let toObjectErr: any;
+
+        try { result.bad; } catch (e) { propErr = e; }
+        try { result.getValue("bad"); } catch (e) { getValueErr = e; }
+        try { result.toObject(); } catch (e) { toObjectErr = e; }
+
+        assert.strictEqual(propErr?.error, original);
+        assert.strictEqual(getValueErr?.error, original);
+        assert.strictEqual(toObjectErr?.error, original);
+    });
 });
