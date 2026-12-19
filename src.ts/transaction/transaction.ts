@@ -318,8 +318,8 @@ function handleAuthorizationList(value: any, param: string): Array<Authorization
                 chainId: handleUint(auth[0], "chainId"),
                 signature: Signature.from({
                     yParity: <0 | 1>handleNumber(auth[3], "yParity"),
-                    r: zeroPadValue(auth[4], 32),
-                    s: zeroPadValue(auth[5], 32)
+                    r: zeroPadValue(handleScalar(auth[4], "r"), 32),
+                    s: zeroPadValue(handleScalar(auth[5], "s"), 32)
                 })
             });
         }
@@ -329,16 +329,29 @@ function handleAuthorizationList(value: any, param: string): Array<Authorization
     }
 }
 
+// RLP encodes an integer as its big-endian bytes without leading zeros, and
+// zero as the empty string; any other encoding is not canonical
+function assertCanonical(_value: string, param: string): void {
+    assertArgument(!_value.startsWith("0x00"), "non-canonical integer (leading zero)", param, _value);
+}
+
 function handleNumber(_value: string, param: string): number {
     if (_value === "0x") { return 0; }
+    assertCanonical(_value, param);
     return getNumber(_value, param);
 }
 
 function handleUint(_value: string, param: string): bigint {
     if (_value === "0x") { return BN_0; }
+    assertCanonical(_value, param);
     const value = getBigInt(_value, param);
     assertArgument(value <= BN_MAX_UINT, "value exceeds uint size", param, value);
     return value;
+}
+
+function handleScalar(_value: string, param: string): string {
+    assertCanonical(_value, param);
+    return _value;
 }
 
 function formatNumber(_value: BigNumberish, name: string): Uint8Array {
@@ -490,8 +503,8 @@ function _parseEipSignature(tx: TransactionLike, fields: Array<string>): void {
         assertArgument(false, "invalid yParity", "yParity", fields[0]);
     }
 
-    const r = zeroPadValue(fields[1], 32);
-    const s = zeroPadValue(fields[2], 32);
+    const r = zeroPadValue(handleScalar(fields[1], "r"), 32);
+    const s = zeroPadValue(handleScalar(fields[2], "s"), 32);
 
     const signature = Signature.from({ r, s, yParity });
     tx.signature = signature;

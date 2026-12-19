@@ -457,3 +457,59 @@ describe("Tests Transaction Parameters", function() {
 
     }
 });
+
+describe("Tests Non-Canonical Transaction Integers", function() {
+    // A signed EIP-1559 transaction (chainId 1, nonce 0)
+    const canonical = "0x02f866018001843b9aca008252089435353535353535353535353535353535353535350180c080a0f57c4c284dece55800048b1097b7088783b87c40fec8e6cf8fda29e6d1d32a34a019b1419fa22014803b826c035eaf54d5c10eb771964db240d028a8559df46d24";
+
+    const tests: Array<{ name: string, param: string, data: string }> = [
+        {
+            name: "nonce zero as a single zero byte",
+            param: "nonce",
+            data: "0x02f866010001843b9aca008252089435353535353535353535353535353535353535350180c080a0e2674fc44e66099ff75bae3baebf7152a766cd41394d28f9221553e2edbaf7d9a0670db99eb3db458b4d0ed394047857a16cc9ab5d6310447c146602aa3ab074a4"
+        },
+        {
+            name: "nonce with a leading zero byte",
+            param: "nonce",
+            data: "0x02f8680182000101843b9aca008252089435353535353535353535353535353535353535350180c080a0e7fc908be106530ba2a70076624ef0d1d86e751c4853671848756d3dc694f3e3a039e7e93eb7507b14a952fcfac0fe64a85d90df5a96cf5840409cbf543378ae28"
+        },
+        {
+            name: "chainId with a leading zero byte",
+            param: "chainId",
+            data: "0x02f8688200018001843b9aca008252089435353535353535353535353535353535353535350180c001a0365f22820330567ccee4704c353b6d0014bff5f118aebb2ee7d087896f5ed91fa0156fe15a0afa2f5ea39a950894d2b7852c109fa2f3c9a6d4968170e4ed469226"
+        },
+        {
+            name: "s with a leading zero byte",
+            param: "s",
+            data: "0x02f867018001843b9aca008252089435353535353535353535353535353535353535350180c080a0f57c4c284dece55800048b1097b7088783b87c40fec8e6cf8fda29e6d1d32a34a10019b1419fa22014803b826c035eaf54d5c10eb771964db240d028a8559df46d24"
+        },
+        {
+            name: "authorization nonce with a leading zero byte",
+            param: "nonce",
+            data: "0x04f8c7018001843b9aca00830186a09435353535353535353535353535353535353535358080c0f85ef85c0194353535353535353535353535353535353535353582000101a0a5bd177f809361333691f24db72dc1ca049b52f3ede4ef77466ed984c7520629a00e3f95772b3ad82f9580f988f6210ce314b8ff12732f8f1dbcd9ed6957d2637580a095ea7d5ab1572754f50d4a6da4ec78401faa3f19f4c042d287c2de0384a205efa038f24f9276c32819db3d08200cd259cd339e5c39d0ff17a7930b8c90ac2b2712"
+        },
+        {
+            name: "legacy nonce zero as a single zero byte",
+            param: "nonce",
+            data: "0xf86300843b9aca00825208943535353535353535353535353535353535353535018025a07d6ad84b2480526abd712ef40eae9660d59e802032e4600ce1fb410eaa2d585ba01411282b10e2823042e6b706c0f04c5a82e8abba047dc6d1efccf76abd9a0ecb"
+        },
+    ];
+
+    it("parses a transaction with canonical integers", function() {
+        const tx = Transaction.from(canonical);
+        assert.equal(tx.serialized, canonical);
+        assert.equal(tx.from, "0x2c7536E3605D9C16a7a3D7b1898e529396a65c23");
+    });
+
+    for (const { name, param, data } of tests) {
+        it(`fails to parse a transaction with a non-canonical ${ name }`, function() {
+            assert.throws(() => {
+                Transaction.from(data);
+            }, (error: any) => {
+                return (isError(error, "INVALID_ARGUMENT") &&
+                    error.message.includes("non-canonical integer (leading zero)") &&
+                    error.message.includes(`argument="${ param }"`));
+            });
+        });
+    }
+});
