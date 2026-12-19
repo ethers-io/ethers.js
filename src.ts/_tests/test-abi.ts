@@ -5,7 +5,7 @@ import type { TestCaseAbi, TestCaseAbiVerbose } from "./types.js";
 
 import {
     AbiCoder, Interface,
-    decodeBytes32String, encodeBytes32String
+    decodeBytes32String, encodeBytes32String, isError
 } from "../index.js";
 
 function equal(actual: any, expected: TestCaseAbiVerbose): void {
@@ -152,6 +152,31 @@ describe("Test Interface", function() {
         assert.equal(log.args[1], "0xAC1639CF97a3A46D431e6d1216f576622894cBB5");
         assert.equal(log.args[2], BigInt(234));
 
+    });
+
+    it("encodes negative integers in filter topics", function() {
+        const iface = new Interface([ "event Test(int256 indexed value)" ]);
+        const topic = "0x" + "ff".repeat(32);
+        assert.equal(iface.encodeFilterTopics("Test", [ "-1" ])[1], topic);
+        assert.equal(iface.encodeFilterTopics("Test", [ BigInt(-1) ])[1], topic);
+        assert.equal(iface.encodeFilterTopics("Test", [ topic ])[1], topic);
+    });
+
+    it("sign-extends narrow integers in filter topics", function() {
+        const iface = new Interface([ "event Test(int8 indexed value)" ]);
+        const values = [ -128, -2, 0, 100 ];
+        const filter = iface.encodeFilterTopics("Test", [ values ]);
+        const topics = values.map((value) => iface.encodeEventLog("Test", [ value ]).topics[1]);
+        assert.deepEqual(filter[1], topics);
+    });
+
+    it("rejects out-of-range negative integers in filter topics", function() {
+        const iface = new Interface([
+            "event Signed(int8 indexed value)",
+            "event Unsigned(uint256 indexed value)"
+        ]);
+        assert.throws(() => iface.encodeFilterTopics("Signed", [ -129 ]), (error) => isError(error, "INVALID_ARGUMENT"));
+        assert.throws(() => iface.encodeFilterTopics("Unsigned", [ -1 ]), (error) => isError(error, "NUMERIC_FAULT"));
     });
 
     // See #4248
