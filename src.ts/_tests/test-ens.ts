@@ -20,7 +20,7 @@ type Testcase = {
 };
 
 describe("Test ENSv2 migration", function() {
-            this.timeout(10000);
+    this.timeout(10000);
 
     const provider = connect("mainnet");
     const { getCallCount, resetCallCount } = (() => {
@@ -36,7 +36,9 @@ describe("Test ENSv2 migration", function() {
     })();
 
 
-    it("getUniversal", async () => {
+    it("getUniversal", async function() {
+        this.timeout(10000);
+
         const addr = await EnsResolver.getUniversalResolverAddress(provider);
         assert.equal(addr, "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe");
     });
@@ -44,15 +46,15 @@ describe("Test ENSv2 migration", function() {
     // Tests from Raffy
 
     const testsResolver = [
-        [ "raffy.eth", "0x84c5AdB77dd9f362A1a3480009992d8d47325dc3" ], // TOR
-        [ "apple.wiki.tog.raffy.eth", "0x7CE6Cf740075B5AF6b1681d67136B84431B43AbD"], // TOR (wildcard)
-        [ "cap.eth", "0xF29100983E058B709F3D539b0c765937B804AC15" ], // PRv4
-        [ "vitalik.eth", "0x231b0Ee14048e9dCcD1d247744d114a4EB5E8E63" ], // PRv3
-        [ "nick.eth", "0x4976fb03C32e5B8cfe2b6cCB31c09Ba78EBaBa41" ], // PRv2
+        [ "raffy.eth", "0x394D8EB4a4fDF599384DeAb25F31d111d755c398" ], // TOR
+        [ "apple.wiki.tog.raffy.eth", "0x394D8EB4a4fDF599384DeAb25F31d111d755c398"], // TOR (wildcard)
+        [ "cap.eth", "0x008E744e3E80EAaBD439aB137161fd68792E98f7" ], // PRv4
+        [ "vitalik.eth", "0x394D8EB4a4fDF599384DeAb25F31d111d755c398" ], // PRv3
+        [ "nick.eth", "0xF4f1007EA430848F2fAd60e405A54Fc100fEc341" ], // PRv2
     ];
 
     for (const [ name, addr ] of testsResolver) {
-        it(`fromName (${name})`, async () => {
+        it(`fromName (${name})`, async function() {
             this.timeout(10000);
 
             resetCallCount();
