@@ -1,4 +1,5 @@
-import { AlchemyProvider, BlockscoutProvider, 
+import { AlchemyProvider, 
+//    BlockscoutProvider,
 //    AnkrProvider,
 //    CloudflareProvider,
 ChainstackProvider, EtherscanProvider, InfuraProvider, 
@@ -20,16 +21,18 @@ const ProviderCreators = [
             return provider;
         }
     },
+    /*
     {
         name: "BlockscoutProvider",
         //networks: ethNetworks,  // @TODO: they are backfilling some Sepolia txs
-        networks: ["mainnet"],
-        create: function (network) {
+        networks: [ "mainnet" ],
+        create: function(network: string) {
             const provider = new BlockscoutProvider(network);
             provider._requestRate = 1;
             return provider;
         }
     },
+    */
     /*
     {
         name: "AnkrProvider",

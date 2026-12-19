@@ -2,5 +2,5 @@
 /**
  *  The current version of Ethers.
  */
-export const version = "6.17.0";
+export const version = "6.18.0";
 //# sourceMappingURL=_version.js.map

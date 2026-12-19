@@ -98,15 +98,15 @@ export declare class ContractUnknownEventPayload extends EventPayload<ContractEv
      */
     constructor(contract: BaseContract, listener: null | Listener, filter: ContractEventName, log: Log);
     /**
-     *  Resolves to the block the event occured in.
+     *  Resolves to the block the event occurred in.
      */
     getBlock(): Promise<Block>;
     /**
-     *  Resolves to the transaction the event occured in.
+     *  Resolves to the transaction the event occurred in.
      */
     getTransaction(): Promise<TransactionResponse>;
     /**
-     *  Resolves to the transaction receipt the event occured in.
+     *  Resolves to the transaction receipt the event occurred in.
      */
     getTransactionReceipt(): Promise<TransactionReceipt>;
 }

@@ -35,7 +35,7 @@
  */
 export declare function getAddress(address: string): string;
 /**
- *  The [ICAP Address format](link-icap) format is an early checksum
+ *  The ICAP Address format format is an early checksum
  *  format which attempts to be compatible with the banking
  *  industry [IBAN format](link-wiki-iban) for bank accounts.
  *

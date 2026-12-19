@@ -113,7 +113,7 @@ function getDecryptKdfParams(data) {
  *
  *  This method will block the event loop (freezing all UI) until decryption
  *  is complete, which can take quite some time, depending on the wallet
- *  paramters and platform.
+ *  parameters and platform.
  */
 function decryptKeystoreJsonSync(json, _password) {
     const data = JSON.parse(json);

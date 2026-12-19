@@ -3,6 +3,11 @@ Change Log
 
 This change log is maintained by `src.ts/_admin/update-changelog.ts` but may also be manually updated.
 
+ethers/v6.18.0 (2026-12-19 01:35)
+---------------------------------
+
+  - Update ws dependency version for security update
+
 ethers/v6.17.0 (2026-06-17 23:50)
 ---------------------------------
 
