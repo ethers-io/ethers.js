@@ -358,7 +358,7 @@ function _encryptKeystore(key: Uint8Array, kdf: ScryptParams, account: KeystoreA
  *
  *  The %%options%% can be used to tune the password-based key
  *  derivation function parameters, explicitly set the random values
- *  used. Any provided [[ProgressCallback]] is ignord.
+ *  used. Any provided [[ProgressCallback]] is ignored.
  */
 export function encryptKeystoreJsonSync(account: KeystoreAccount, password: string | Uint8Array, options?: EncryptOptions): string {
     if (options == null) { options = { }; }
