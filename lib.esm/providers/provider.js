@@ -222,7 +222,7 @@ export class Block {
      */
     excessBlobGas;
     /**
-     *  The miner coinbase address, wihch receives any subsidies for
+     *  The miner coinbase address, which receives any subsidies for
      *  including this block.
      */
     miner;

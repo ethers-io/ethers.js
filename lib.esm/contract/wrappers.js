@@ -130,19 +130,19 @@ export class ContractUnknownEventPayload extends EventPayload {
         defineProperties(this, { log });
     }
     /**
-     *  Resolves to the block the event occured in.
+     *  Resolves to the block the event occurred in.
      */
     async getBlock() {
         return await this.log.getBlock();
     }
     /**
-     *  Resolves to the transaction the event occured in.
+     *  Resolves to the transaction the event occurred in.
      */
     async getTransaction() {
         return await this.log.getTransaction();
     }
     /**
-     *  Resolves to the transaction receipt the event occured in.
+     *  Resolves to the transaction receipt the event occurred in.
      */
     async getTransactionReceipt() {
         return await this.log.getTransactionReceipt();

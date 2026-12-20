@@ -216,7 +216,7 @@ class SocketProvider extends provider_jsonrpc_js_1.JsonRpcApiProvider {
     }
     /**
      *  Register a new subscriber. This is used internalled by Subscribers
-     *  and generally is unecessary unless extending capabilities.
+     *  and generally is unnecessary unless extending capabilities.
      */
     _register(filterId, subscriber) {
         this.#subs.set(filterId, subscriber);

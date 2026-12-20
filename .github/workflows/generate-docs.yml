@@ -6,8 +6,10 @@ on:
       - main
     paths:
       - ".github/workflows/**"
-      - "src.ts/**"
       - "docs.wrm/**"
+      - "package.json"
+      - "package-lock.json"
+      - "src.ts/**"
 
 jobs:
   docs:

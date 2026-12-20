@@ -144,7 +144,7 @@ export declare class EtherscanProvider extends AbstractProvider {
     getEtherPrice(): Promise<number>;
     /**
      *  Resolves to a [Contract]] for %%address%%, using the
-     *  Etherscan API to retreive the Contract ABI.
+     *  Etherscan API to retrieve the Contract ABI.
      */
     getContract(_address: string): Promise<null | Contract>;
     isCommunityResource(): boolean;

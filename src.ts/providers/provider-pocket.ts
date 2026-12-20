@@ -1,5 +1,5 @@
 /**
- *  [[link-pocket]] provides a third-party service for connecting to
+ *  Pocket Network provides a third-party service for connecting to
  *  various blockchains over JSON-RPC.
  *
  *  **Supported Networks**
@@ -43,13 +43,13 @@ function getHost(name: string): string {
 
 
 /**
- *  The **PocketProvider** connects to the [[link-pocket]]
+ *  The **PocketProvider** connects to the Pocket Network
  *  JSON-RPC end-points.
  *
  *  By default, a highly-throttled API key is used, which is
  *  appropriate for quick prototypes and simple scripts. To
  *  gain access to an increased rate-limit, it is highly
- *  recommended to [sign up here](link-pocket-signup).
+ *  recommended to sign up for any account.
  */
 export class PocketProvider extends JsonRpcProvider implements CommunityResourcable {
 

@@ -440,7 +440,7 @@ be prohibitively slow, may return an error or may truncate the
 results without any indication. This is at the discretion of each
 backend.
 
-_code: query historic ERC-20 events  @lang<javascript>
+_code: query historic ERC-20 events  @lang<script>
   abi = [
     "event Transfer(address indexed from, address indexed to, uint amount)"
   ]
@@ -455,11 +455,33 @@ _code: query historic ERC-20 events  @lang<javascript>
 
   // The events are a normal Array
   events.length
-  //_result:
+  // 197
 
   // The first matching event
   events[0]
-  //_result:
+  // EventLog {
+  //   address: '0x6B175474E89094C44Da98b954EedeAC495271d0F',
+  //   args: Proxy(Result(3) [
+  //     '0x769DB46F39C42ee7AD5f71F4167c47EdD281E767',
+  //     '0x51C72848c68a965f66FA7a88855F9f7784502a7F',
+  //     4968833661929535384478n
+  //   ]),
+  //   blockHash: '0x07dd2d23498fed51f5a08b8f618c26a9412f4afe9d3ba6651d2464fa13ddacde',
+  //   blockNumber: 25341805,
+  //   data: '0x00000000000000000000000000000000000000000000010d5c6b518411592b9e',
+  //   fragment: EventFragment { ... },
+  //   index: 65,
+  //   interface: Interface { ... },
+  //   provider: InfuraProvider { ... },
+  //   removed: false,
+  //   topics: [
+  //     '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef',
+  //     '0x000000000000000000000000769db46f39c42ee7ad5f71f4167c47edd281e767',
+  //     '0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f'
+  //   ],
+  //   transactionHash: '0x7226d14904834a3fee5598851bc07b2442ac51e95d2b92d3135da69d39c1b9dd',
+  //   transactionIndex: 14
+  // }
 
   // Query all time for any transfer to ethers.eth
   filter = contract.filters.Transfer(null, "ethers.eth")
@@ -467,7 +489,29 @@ _code: query historic ERC-20 events  @lang<javascript>
 
   // The first matching event
   events[0]
-  //_result:
+  // EventLog {
+  //   address: '0x6B175474E89094C44Da98b954EedeAC495271d0F',
+  //   args: Proxy(Result(3) [
+  //     '0xaB7C8803962c0f2F5BBBe3FA8bf41cd82AA1923C',
+  //     '0x047218ea2AE0Ce6be5052AC99AfB59B26d3e5059',
+  //     4000000000000000000000n
+  //   ]),
+  //   blockHash: '0x45b1f248e926db6122f46b1e24e2ce50840b107b435ec246ee5e249f8595e9f5',
+  //   blockNumber: 12385295,
+  //   data: '0x0000000000000000000000000000000000000000000000d8d726b7177a800000',
+  //   fragment: EventFragment { ... },
+  //   index: 385,
+  //   interface: Interface { ... },
+  //   provider: InfuraProvider { ... },
+  //   removed: false,
+  //   topics: [
+  //     '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef',
+  //     '0x000000000000000000000000ab7c8803962c0f2f5bbbe3fa8bf41cd82aa1923c',
+  //     '0x000000000000000000000000047218ea2ae0ce6be5052ac99afb59b26d3e5059'
+  //   ],
+  //   transactionHash: '0xe9886e50be3adba3859ad9d5b4f1b3819f686f1dd171d0d7f492b3e6dfa53507',
+  //   transactionIndex: 239
+  // }
 
 
 _subsection: Signing Messages  @<starting-signing>

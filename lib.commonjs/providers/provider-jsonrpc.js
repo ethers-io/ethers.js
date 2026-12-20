@@ -502,7 +502,7 @@ class JsonRpcApiProvider extends abstract_provider_js_1.AbstractProvider {
      *  subscription management.
      */
     _getSubscriber(sub) {
-        // Pending Filters aren't availble via polling
+        // Pending Filters aren't available via polling
         if (sub.type === "pending") {
             return new subscriber_filterid_js_1.FilterIdPendingSubscriber(this);
         }

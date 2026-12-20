@@ -106,9 +106,8 @@ their own keys, which unlock many other features, such as faster
 responses, more capacity, analytics and other features like archival
 data.
 
-When you are ready to sign up and start using for your own keys, please
-check out the [Provider API Keys](https://docs.ethers.org/v5/api-keys/) in
-the documentation.
+When you are ready, sign up and start using for your own keys by visiting
+the relevant service's portal.
 
 A special thanks to these services for providing community resources:
 

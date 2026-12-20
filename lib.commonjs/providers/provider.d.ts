@@ -14,7 +14,7 @@ import type { Network } from "./network.js";
  *  or a decimal of hex string.
  *
  *  **blockhash** - specifies a specific block by its blockhash; this allows
- *  potentially orphaned blocks to be specifed, without ambiguity, but many
+ *  potentially orphaned blocks to be specified, without ambiguity, but many
  *  backends do not support this for some operations.
  */
 export type BlockTag = BigNumberish | string;
@@ -382,7 +382,7 @@ export declare class Block implements BlockParams, Iterable<string> {
      */
     readonly excessBlobGas: null | bigint;
     /**
-     *  The miner coinbase address, wihch receives any subsidies for
+     *  The miner coinbase address, which receives any subsidies for
      *  including this block.
      */
     readonly miner: string;

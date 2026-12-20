@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PocketProvider = void 0;
 /**
- *  [[link-pocket]] provides a third-party service for connecting to
+ *  Pocket Network provides a third-party service for connecting to
  *  various blockchains over JSON-RPC.
  *
  *  **Supported Networks**
@@ -33,13 +33,13 @@ function getHost(name) {
     (0, index_js_1.assertArgument)(false, "unsupported network", "network", name);
 }
 /**
- *  The **PocketProvider** connects to the [[link-pocket]]
+ *  The **PocketProvider** connects to the Pocket Network
  *  JSON-RPC end-points.
  *
  *  By default, a highly-throttled API key is used, which is
  *  appropriate for quick prototypes and simple scripts. To
  *  gain access to an increased rate-limit, it is highly
- *  recommended to [sign up here](link-pocket-signup).
+ *  recommended to sign up for any account.
  */
 class PocketProvider extends provider_jsonrpc_js_1.JsonRpcProvider {
     /**

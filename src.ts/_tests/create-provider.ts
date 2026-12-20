@@ -1,6 +1,6 @@
 import {
     AlchemyProvider,
-    BlockscoutProvider,
+//    BlockscoutProvider,
 //    AnkrProvider,
 //    CloudflareProvider,
     ChainstackProvider,
@@ -39,6 +39,7 @@ const ProviderCreators: Array<ProviderCreator> = [
             return provider;
         }
     },
+    /*
     {
         name: "BlockscoutProvider",
         //networks: ethNetworks,  // @TODO: they are backfilling some Sepolia txs
@@ -49,6 +50,7 @@ const ProviderCreators: Array<ProviderCreator> = [
             return provider;
         }
     },
+    */
     /*
     {
         name: "AnkrProvider",

@@ -17,16 +17,18 @@ const ProviderCreators = [
             return provider;
         }
     },
+    /*
     {
         name: "BlockscoutProvider",
         //networks: ethNetworks,  // @TODO: they are backfilling some Sepolia txs
-        networks: ["mainnet"],
-        create: function (network) {
-            const provider = new index_js_1.BlockscoutProvider(network);
+        networks: [ "mainnet" ],
+        create: function(network: string) {
+            const provider = new BlockscoutProvider(network);
             provider._requestRate = 1;
             return provider;
         }
     },
+    */
     /*
     {
         name: "AnkrProvider",

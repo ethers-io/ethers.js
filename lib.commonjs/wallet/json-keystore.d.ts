@@ -52,7 +52,7 @@ export declare function isKeystoreJson(json: string): boolean;
  *
  *  This method will block the event loop (freezing all UI) until decryption
  *  is complete, which can take quite some time, depending on the wallet
- *  paramters and platform.
+ *  parameters and platform.
  */
 export declare function decryptKeystoreJsonSync(json: string, _password: string | Uint8Array): KeystoreAccount;
 /**

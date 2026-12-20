@@ -7240,7 +7240,7 @@ function getAddress(address) {
     assertArgument(false, "invalid address", "address", address);
 }
 /**
- *  The [ICAP Address format](link-icap) format is an early checksum
+ *  The ICAP Address format format is an early checksum
  *  format which attempts to be compatible with the banking
  *  industry [IBAN format](link-wiki-iban) for bank accounts.
  *
@@ -13201,7 +13201,7 @@ function decodeBytes32String(_bytes) {
 /**
  *  The Interface class is a low-level class that accepts an
  *  ABI and provides all the necessary functionality to encode
- *  and decode paramaters to and results from methods, events
+ *  and decode parameters to and results from methods, events
  *  and errors.
  *
  *  It also provides several convenience methods to automatically
@@ -14512,7 +14512,7 @@ class Block {
      */
     excessBlobGas;
     /**
-     *  The miner coinbase address, wihch receives any subsidies for
+     *  The miner coinbase address, which receives any subsidies for
      *  including this block.
      */
     miner;
@@ -15738,19 +15738,19 @@ class ContractUnknownEventPayload extends EventPayload {
         defineProperties(this, { log });
     }
     /**
-     *  Resolves to the block the event occured in.
+     *  Resolves to the block the event occurred in.
      */
     async getBlock() {
         return await this.log.getBlock();
     }
     /**
-     *  Resolves to the transaction the event occured in.
+     *  Resolves to the transaction the event occurred in.
      */
     async getTransaction() {
         return await this.log.getTransaction();
     }
     /**
-     *  Resolves to the transaction receipt the event occured in.
+     *  Resolves to the transaction receipt the event occurred in.
      */
     async getTransactionReceipt() {
         return await this.log.getTransactionReceipt();
@@ -18403,7 +18403,7 @@ class PollingBlockSubscriber {
 }
 /**
  *  An **OnBlockSubscriber** can be sub-classed, with a [[_poll]]
- *  implmentation which will be called on every new block.
+ *  implementation which will be called on every new block.
  *
  *  @_docloc: api/providers/abstract-provider
  */
@@ -20940,7 +20940,7 @@ class JsonRpcApiProvider extends AbstractProvider {
      *  subscription management.
      */
     _getSubscriber(sub) {
-        // Pending Filters aren't availble via polling
+        // Pending Filters aren't available via polling
         if (sub.type === "pending") {
             return new FilterIdPendingSubscriber(this);
         }
@@ -22317,7 +22317,7 @@ class EtherscanProvider extends AbstractProvider {
     }
     /**
      *  Resolves to a [Contract]] for %%address%%, using the
-     *  Etherscan API to retreive the Contract ABI.
+     *  Etherscan API to retrieve the Contract ABI.
      */
     async getContract(_address) {
         let address = this._getAddress(_address);
@@ -22561,7 +22561,7 @@ class SocketProvider extends JsonRpcApiProvider {
     }
     /**
      *  Register a new subscriber. This is used internalled by Subscribers
-     *  and generally is unecessary unless extending capabilities.
+     *  and generally is unnecessary unless extending capabilities.
      */
     _register(filterId, subscriber) {
         this.#subs.set(filterId, subscriber);
@@ -24283,7 +24283,7 @@ class BlockscoutProvider extends JsonRpcProvider {
 }
 
 /**
- *  [[link-pocket]] provides a third-party service for connecting to
+ *  Pocket Network provides a third-party service for connecting to
  *  various blockchains over JSON-RPC.
  *
  *  **Supported Networks**
@@ -24310,13 +24310,13 @@ function getHost(name) {
     assertArgument(false, "unsupported network", "network", name);
 }
 /**
- *  The **PocketProvider** connects to the [[link-pocket]]
+ *  The **PocketProvider** connects to the Pocket Network
  *  JSON-RPC end-points.
  *
  *  By default, a highly-throttled API key is used, which is
  *  appropriate for quick prototypes and simple scripts. To
  *  gain access to an increased rate-limit, it is highly
- *  recommended to [sign up here](link-pocket-signup).
+ *  recommended to sign up for any account.
  */
 class PocketProvider extends JsonRpcProvider {
     /**
@@ -25466,7 +25466,7 @@ function getDecryptKdfParams(data) {
  *
  *  This method will block the event loop (freezing all UI) until decryption
  *  is complete, which can take quite some time, depending on the wallet
- *  paramters and platform.
+ *  parameters and platform.
  */
 function decryptKeystoreJsonSync(json, _password) {
     const data = JSON.parse(json);

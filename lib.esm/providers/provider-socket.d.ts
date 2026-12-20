@@ -95,7 +95,7 @@ export declare class SocketProvider extends JsonRpcApiProvider {
     _getSubscriber(sub: Subscription): Subscriber;
     /**
      *  Register a new subscriber. This is used internalled by Subscribers
-     *  and generally is unecessary unless extending capabilities.
+     *  and generally is unnecessary unless extending capabilities.
      */
     _register(filterId: number | string, subscriber: SocketSubscriber): void;
     _send(payload: JsonRpcPayload | Array<JsonRpcPayload>): Promise<Array<JsonRpcResult | JsonRpcError>>;
