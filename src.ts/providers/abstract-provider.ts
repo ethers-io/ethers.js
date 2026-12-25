@@ -1258,7 +1258,7 @@ export class AbstractProvider implements Provider {
         const confirms = (_confirms != null) ? _confirms: 1;
         if (confirms === 0) { return this.getTransactionReceipt(hash); }
 
-        return new Promise(async (resolve, reject) => {
+        return new Promise((resolve, reject) => {
             let timer: null | Timer = null;
 
             const listener = (async (blockNumber: number) => {
@@ -1290,7 +1290,14 @@ export class AbstractProvider implements Provider {
                 }, timeout);
             }
 
-            listener(await this.getBlockNumber());
+            // Forward the initial lookup failure to the caller, even without a timeout.
+            this.getBlockNumber().then(listener, (error) => {
+                if (timer != null) {
+                    clearTimeout(timer);
+                    timer = null;
+                }
+                reject(error);
+            });
         });
     }
 
