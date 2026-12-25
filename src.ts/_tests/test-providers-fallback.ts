@@ -159,3 +159,67 @@ describe("Test Inflight Quorum", function() {
     // @TODO: add lots more tests, checking on priority, weight and stall
     //        configurations
 });
+
+describe("Test Initial Sync", function() {
+    const never = new Promise<any>(() => { });
+
+    type Backend = { sync?: Promise<any>, chainId?: number, priority?: number };
+
+    // Each backend reports its index as the balance and is ready once
+    // its %%sync%% resolves
+    function connect(backends: Array<Backend>, quorum: number): FallbackProvider {
+        const configs = backends.map(({ sync, chainId, priority }, index) => {
+            const provider = new MockProvider(async (r) => {
+                await sync;
+                if (r.method === "getBlockNumber") { return 100 + index; }
+                if (r.method === "getBalance") { return index; }
+                throw new Error(`unhandled method: ${ r.method }`);
+            });
+            if (chainId != null) {
+                provider.getNetwork = async () => Network.from(chainId);
+            }
+            return { provider, stallTimeout: 50, priority: priority || 1, weight: 1 };
+        });
+
+        return new FallbackProvider(configs, network, { cacheTimeout: -1, quorum });
+    }
+
+    // See: #2030
+    it("starts when a provider never responds", async function() {
+        this.timeout(2000);
+        const provider = connect([ { sync: never }, { priority: 2 } ], 1);
+        assert.equal(await provider.getBlockNumber(), 101, "blockNumber");
+        assert.equal(await provider.getBalance(ZeroAddress), BigInt(1), "balance");
+    });
+
+    it("waits for enough providers to meet quorum", async function() {
+        this.timeout(2000);
+        const provider = connect([ { sync: never }, { sync: stall(300) }, { } ], 2);
+        const blockNumber = await provider.getBlockNumber();
+        assert.ok(blockNumber === 101 || blockNumber === 102, `blockNumber: ${ blockNumber }`);
+    });
+
+    it("uses a provider that finishes syncing late", async function() {
+        this.timeout(2000);
+        const provider = connect([ { sync: stall(300) }, { priority: 2 } ], 1);
+        assert.equal(await provider.getBalance(ZeroAddress), BigInt(1), "before");
+        await stall(500);
+        assert.equal(await provider.getBalance(ZeroAddress), BigInt(0), "after");
+    });
+
+    it("excludes a late provider on a different network", async function() {
+        this.timeout(2000);
+        const provider = connect([ { sync: stall(300), chainId: 5 }, { priority: 2 } ], 1);
+        assert.equal(await provider.getBalance(ZeroAddress), BigInt(1), "before");
+        await stall(500);
+        assert.equal(await provider.getBalance(ZeroAddress), BigInt(1), "after");
+    });
+
+    it("rejects providers on different networks", async function() {
+        this.timeout(2000);
+        const provider = connect([ { }, { sync: stall(20), chainId: 5 } ], 1);
+        await assert.rejects(provider.getBalance(ZeroAddress), (error: unknown) => {
+            return isError(error, "UNSUPPORTED_OPERATION");
+        });
+    });
+});

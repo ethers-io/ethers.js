@@ -5,7 +5,7 @@
  *  @_section: api/providers/fallback-provider:Fallback Provider [about-fallback-provider]
  */
 import {
-    assert, assertArgument, getBigInt, getNumber, isError
+    assert, assertArgument, getBigInt, getNumber, isError, makeError
 } from "../utils/index.js";
 
 import { AbstractProvider } from "./abstract-provider.js";
@@ -498,6 +498,10 @@ export class FallbackProvider extends AbstractProvider {
         shuffle(allConfigs);
         allConfigs.sort((a, b) => (a.priority - b.priority));
 
+        // Prefer providers that have synced; one that is still starting
+        // up (or is unreachable) is only used if nothing else is left
+        allConfigs.sort((a, b) => (Number(a._network == null) - Number(b._network == null)));
+
         for (const config of allConfigs) {
             if (config._lastFatalError) { continue; }
             if (configs.indexOf(config) === -1) { return config; }
@@ -552,32 +556,65 @@ export class FallbackProvider extends AbstractProvider {
     }
 
     // Initializes the blockNumber and network for each runner and
-    // blocks until initialized
+    // blocks until every provider has initialized (or failed) or, once
+    // enough have initialized to meet quorum, the rest have stalled
     async #initialSync(): Promise<void> {
         let initialSync = this.#initialSyncPromise;
         if (!initialSync) {
-            const promises: Array<Promise<any>> = [ ];
-            this.#configs.forEach((config) => {
-                promises.push((async () => {
+            let chainId: null | bigint = null;
+
+            const pending: Map<Config, Promise<void>> = new Map();
+            for (const config of this.#configs) {
+                pending.set(config, (async () => {
                     await waitForSync(config, 0);
                     if (!config._lastFatalError) {
-                        config._network = await config.provider.getNetwork();
+                        const network = await config.provider.getNetwork();
+
+                        // The initial sync already completed without this
+                        // provider, so it can only be excluded
+                        if (chainId != null && network.chainId !== chainId) {
+                            config._lastFatalError = makeError("cannot mix providers on different networks", "UNSUPPORTED_OPERATION", {
+                                operation: "new FallbackProvider"
+                            });
+                            config._lastFatalErrorTimestamp = getTime();
+                            return;
+                        }
+
+                        config._network = network;
                     }
+                    pending.delete(config);
                 })());
-            });
+            }
 
             this.#initialSyncPromise = initialSync = (async () => {
                 // Wait for all providers to have a block number and network
-                await Promise.all(promises);
+                const allSynced = Promise.all(pending.values());
+
+                // A provider may still fail after we stop waiting for it
+                allSynced.catch(() => { });
+
+                // Wait for enough providers to meet quorum
+                while (pending.size) {
+                    const weight = this.#configs.reduce((accum, config) => {
+                        return accum + (config._network ? config.weight: 0);
+                    }, 0);
+
+                    if (weight >= this.quorum) {
+                        // Give the remaining providers a chance to finish
+                        const timeout = Math.max(...Array.from(pending.keys()).map((c) => c.stallTimeout));
+                        await Promise.race([ allSynced, stall(timeout) ]);
+                        break;
+                    }
+
+                    await Promise.race(pending.values());
+                }
 
                 // Check all the networks match
-                let chainId: null | bigint = null;
-                for (const config of this.#configs) {
-                    if (config._lastFatalError) { continue; }
-                    const network = <Network>(config._network);
+                for (const { _network } of this.#configs) {
+                    if (_network == null) { continue; }
                     if (chainId == null) {
-                        chainId = network.chainId;
-                    } else if (network.chainId !== chainId) {
+                        chainId = _network.chainId;
+                    } else if (_network.chainId !== chainId) {
                         assert(false, "cannot mix providers on different networks", "UNSUPPORTED_OPERATION", {
                             operation: "new FallbackProvider"
                         });
@@ -609,7 +646,7 @@ export class FallbackProvider extends AbstractProvider {
             case "getBlockNumber": {
                 // We need to get the bootstrap block height
                 if (this.#height === -2) {
-                    this.#height = Math.ceil(getNumber(<bigint>getMedian(this.quorum, this.#configs.filter((c) => (!c._lastFatalError)).map((c) => ({
+                    this.#height = Math.ceil(getNumber(<bigint>getMedian(this.quorum, this.#configs.filter((c) => (c._network != null && !c._lastFatalError)).map((c) => ({
                         value: c.blockNumber,
                         tag: getNumber(c.blockNumber).toString(),
                         weight: c.weight
