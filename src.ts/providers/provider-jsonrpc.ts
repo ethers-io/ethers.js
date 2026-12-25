@@ -784,9 +784,8 @@ export abstract class JsonRpcApiProvider extends AbstractProvider {
     }
 
     /**
-     *  Resolves once the [[_start]] has been called. This can be used in
-     *  sub-classes to defer sending data until the connection has been
-     *  established.
+     *  Resolves when [[_start]] is called or the provider is destroyed.
+     *  Sub-classes should check [[destroyed]] before writing to the connection.
      */
     async _waitUntilReady(): Promise<void> {
         if (this.#notReady == null) { return; }
@@ -1168,6 +1167,9 @@ export abstract class JsonRpcApiProvider extends AbstractProvider {
     }
 
     destroy(): void {
+
+        // Release socket writes waiting for a connection that will never open.
+        this.#notReady?.resolve?.();
 
         // Stop processing requests
         if (this.#drainTimer) {

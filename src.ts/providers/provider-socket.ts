@@ -68,9 +68,13 @@ export class SocketSubscriber implements Subscriber {
     }
 
     stop(): void {
-        (<Promise<number>>(this.#filterId)).then((filterId) => {
+        if (this.#filterId == null) { return; }
+        this.#filterId.then((filterId) => {
             if (this.#provider.destroyed) { return; }
-            this.#provider.send("eth_unsubscribe", [ filterId ]);
+            return this.#provider.send("eth_unsubscribe", [ filterId ]);
+        }).catch((error) => {
+            // A pending subscribe or unsubscribe can be cancelled during teardown.
+            if (!this.#provider.destroyed) { this.#provider.emit("error", error); }
         });
         this.#filterId = null;
     }
@@ -254,6 +258,7 @@ export class SocketProvider extends JsonRpcApiProvider {
      *  and generally is unnecessary unless extending capabilities.
      */
     _register(filterId: number | string, subscriber: SocketSubscriber): void {
+        if (this.destroyed) { return; }
         this.#subs.set(filterId, subscriber);
         const pending = this.#pending.get(filterId);
         if (pending) {
@@ -270,18 +275,35 @@ export class SocketProvider extends JsonRpcApiProvider {
 
         // @TODO: stringify payloads here and store to prevent mutations
 
-        // Prepare a promise to respond to
-        const promise = new Promise((resolve, reject) => {
+        if (this.destroyed) {
+            throw makeError("provider destroyed; cancelled request", "UNSUPPORTED_OPERATION", { operation: payload.method });
+        }
+
+        // Wait on the response immediately, so destroy can cancel the request
+        // even if the connection or transport write never completes.
+        const result = await new Promise<JsonRpcResult | JsonRpcError>((resolve, reject) => {
             this.#callbacks.set(payload.id, { payload, resolve, reject });
+            this._waitUntilReady().then(() => {
+                if (this.destroyed) { return; }
+                return this._write(JSON.stringify(payload));
+            }).catch((error) => {
+                this.#callbacks.delete(payload.id);
+                reject(error);
+            });
         });
+        return [ result ];
+    }
 
-        // Wait until the socket is connected before writing to it
-        await this._waitUntilReady();
+    destroy(): void {
+        super.destroy();
 
-        // Write the request to the socket
-        await this._write(JSON.stringify(payload));
-
-        return <Array<JsonRpcResult | JsonRpcError>>[ await promise ];
+        // Requests already dispatched to the socket have left the RPC queue.
+        for (const { payload, reject } of this.#callbacks.values()) {
+            reject(makeError("provider destroyed; cancelled request", "UNSUPPORTED_OPERATION", { operation: payload.method }));
+        }
+        this.#callbacks.clear();
+        this.#subs.clear();
+        this.#pending.clear();
     }
 
     // Sub-classes must call this once they are connected
@@ -304,6 +326,7 @@ export class SocketProvider extends JsonRpcApiProvider {
      *  transport to be processed and dispatched.
      */
     async _processMessage(message: string): Promise<void> {
+        if (this.destroyed) { return; }
         const result = <JsonRpcResult | JsonRpcError | JsonRpcSubscription>(JSON.parse(message));
 
         if (result && typeof(result) === "object" && "id" in result) {
