@@ -1,11 +1,12 @@
 import assert from "assert";
 import { loadTests } from "./utils.js";
+import { Reader } from "../abi/coders/abstract-coder.js";
 
 import type { TestCaseAbi, TestCaseAbiVerbose } from "./types.js";
 
 import {
     AbiCoder, Interface,
-    decodeBytes32String, encodeBytes32String
+    decodeBytes32String, encodeBytes32String, isError
 } from "../index.js";
 
 function equal(actual: any, expected: TestCaseAbiVerbose): void {
@@ -309,4 +310,79 @@ describe("Tests Legacy ABI formats", function() {
     test("implicitSendExplicitPay", false, true, "payable");
     test("implicitSendExplicitNonpay", false, false, "nonpayable");
     test("implicitAll", false, true, "payable");
+});
+
+
+describe("Test ABI Reader", function() {
+    it("keeps input and returned bytes isolated from sub-readers", function() {
+        const input = new Uint8Array(64).fill(42);
+        const reader = new Reader(input);
+        const child = reader.subReader(32);
+
+        input.fill(0);
+        reader.bytes.fill(0);
+        child.bytes.fill(0);
+        child.readBytes(32).fill(0);
+
+        assert.deepEqual(reader.bytes, new Uint8Array(64).fill(42));
+        assert.deepEqual(child.bytes, new Uint8Array(32).fill(42));
+    });
+
+    it("keeps parent, sibling and nested read positions independent", function() {
+        const input = Uint8Array.from(Array.from({ length: 128 }, (_, i) => i));
+        const reader = new Reader(input);
+        reader.readBytes(32);
+        const child = reader.subReader(16);
+        const sibling = reader.subReader(0);
+
+        assert.deepEqual(child.readBytes(32), input.slice(48, 80));
+        assert.deepEqual(child.subReader(0).readBytes(32), input.slice(80, 112));
+        assert.deepEqual(sibling.readBytes(32), input.slice(32, 64));
+        assert.equal(reader.consumed, 32);
+        assert.equal(child.consumed, 32);
+        assert.equal(sibling.consumed, 32);
+    });
+
+    it("preserves loose reading in sub-readers", function() {
+        const child = new Reader("0x010203", true).subReader(0);
+        assert.equal(child.allowLoose, true);
+        assert.deepEqual(child.readBytes(3, true), new Uint8Array([ 1, 2, 3 ]));
+        assert.equal(child.consumed, 3);
+
+        const strict = new Reader("0x010203").subReader(0);
+        assert.throws(() => strict.readBytes(3, true), (error: any) => {
+            return isError(error, "BUFFER_OVERRUN");
+        });
+    });
+
+    it("accounts sub-reader reads against the root inflation limit", function() {
+        const reader = new Reader(new Uint8Array(64).fill(42), false, 1);
+        reader.subReader(0).readBytes(64);
+        assert.equal(reader.consumed, 0);
+
+        assert.throws(() => reader.subReader(32).readBytes(32), (error: any) => {
+            if (!isError(error, "BUFFER_OVERRUN")) { return false; }
+            assert.deepEqual(error.buffer, new Uint8Array(64).fill(42));
+            assert.equal(error.offset, 0);
+            assert.equal(error.length, 32);
+            assert.deepEqual(error.info, { bytesRead: 96, dataLength: 64 });
+            return true;
+        });
+    });
+
+    it("preserves sub-reader bounds and isolates error buffers", function() {
+        const reader = new Reader(new Uint8Array(64).fill(42));
+        const child = reader.subReader(32);
+        assert.throws(() => child.readBytes(64), (error: any) => {
+            if (!isError(error, "BUFFER_OVERRUN")) { return false; }
+            assert.deepEqual(error.buffer, new Uint8Array(32).fill(42));
+            assert.equal(error.offset, 64);
+            assert.equal(error.length, 32);
+            error.buffer.fill(0);
+            return true;
+        });
+        assert.deepEqual(reader.bytes, new Uint8Array(64).fill(42));
+        assert.deepEqual(child.bytes, new Uint8Array(32).fill(42));
+        assert.equal(child.consumed, 0);
+    });
 });
