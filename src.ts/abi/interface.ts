@@ -1027,8 +1027,11 @@ export class Interface {
 
             if (param.type === "bool" && typeof(value) === "boolean") {
                 value = (value ? "0x01": "0x00");
-            } else if (param.type.match(/^u?int/)) {
-                value = toBeHex(value);  // @TODO: Should this toTwos??
+            } else if (param.type.startsWith("int")) {
+                if (isHexString(value, 32)) { return hexlify(value); }
+                return this.#abiCoder.encode([ param.type ], [ getBigInt(value) ]);
+            } else if (param.type.startsWith("uint")) {
+                value = toBeHex(value);
             } else if (param.type.match(/^bytes/)) {
                 value = zeroPadBytes(value, 32);
             } else if (param.type === "address") {
