@@ -460,7 +460,7 @@ export class Reader {
     // external (not public thoguh) was tightly packed.
     readonly allowLoose!: boolean;
 
-    readonly #data: Uint8Array;
+    #data: Uint8Array;
     #offset: number;
 
     #bytesRead: number;
@@ -488,14 +488,17 @@ export class Reader {
 
         this.#bytesRead += count;
 
-        // Check for excessive inflation (see: #4537)
-        assert(this.#maxInflation < 1 || this.#bytesRead <= this.#maxInflation * this.dataLength, `compressed ABI data exceeds inflation ratio of ${ this.#maxInflation } ( see: https:/\/github.com/ethers-io/ethers.js/issues/4537 )`,  "BUFFER_OVERRUN", {
-            buffer: getBytesCopy(this.#data), offset: this.#offset,
-            length: count, info: {
-                bytesRead: this.#bytesRead,
-                dataLength: this.dataLength
-            }
-        });
+        // Check for excessive inflation (see: #4537); the error info is
+        // only built on failure, as it holds a copy of the data
+        if (!(this.#maxInflation < 1 || this.#bytesRead <= this.#maxInflation * this.dataLength)) {
+            assert(false, `compressed ABI data exceeds inflation ratio of ${ this.#maxInflation } ( see: https:/\/github.com/ethers-io/ethers.js/issues/4537 )`,  "BUFFER_OVERRUN", {
+                buffer: getBytesCopy(this.#data), offset: this.#offset,
+                length: count, info: {
+                    bytesRead: this.#bytesRead,
+                    dataLength: this.dataLength
+                }
+            });
+        }
     }
 
     #peekBytes(offset: number, length: number, loose?: boolean): Uint8Array {
@@ -516,7 +519,13 @@ export class Reader {
 
     // Create a sub-reader with the same underlying data, but offset
     subReader(offset: number): Reader {
-        const reader = new Reader(this.#data.slice(this.#offset + offset), this.allowLoose, this.#maxInflation);
+        const reader = new Reader("0x", this.allowLoose, this.#maxInflation);
+
+        // Share the underlying data instead of copying the rest of it; a
+        // copy per sub-reader makes decoding quadratic in the data length
+        // for arrays of dynamic types. The data is never modified and only
+        // copies of it are returned, so sharing it is safe.
+        reader.#data = this.#data.subarray(this.#offset + offset);
         reader.#parent = this;
         return reader;
     }

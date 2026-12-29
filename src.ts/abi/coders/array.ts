@@ -187,8 +187,12 @@ export class ArrayCoder extends Coder {
             // slot requires at least 32 bytes for their value (or 32
             // bytes as a link to the data). This could use a much
             // tighter bound, but we are erroring on the side of safety.
-            assert(count * WordSize <= reader.dataLength, "insufficient data length",
-                "BUFFER_OVERRUN", { buffer: reader.bytes, offset: count * WordSize, length: reader.dataLength });
+            // The error info is only built on failure, as it holds a copy
+            // of the data.
+            if (count * WordSize > reader.dataLength) {
+                assert(false, "insufficient data length", "BUFFER_OVERRUN",
+                    { buffer: reader.bytes, offset: count * WordSize, length: reader.dataLength });
+            }
         }
         let coders: Array<Coder> = [];
         for (let i = 0; i < count; i++) { coders.push(new AnonymousCoder(this.coder)); }
