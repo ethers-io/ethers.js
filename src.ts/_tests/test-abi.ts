@@ -164,18 +164,19 @@ describe("Test Interface", function() {
 
     it("sign-extends narrow integers in filter topics", function() {
         const iface = new Interface([ "event Test(int8 indexed value)" ]);
-        const values = [ -128, -2, 0, 100 ];
+        const values = [ -128, -2, 0, 127 ];
         const filter = iface.encodeFilterTopics("Test", [ values ]);
         const topics = values.map((value) => iface.encodeEventLog("Test", [ value ]).topics[1]);
         assert.deepEqual(filter[1], topics);
     });
 
-    it("rejects out-of-range negative integers in filter topics", function() {
+    it("rejects out-of-range integers in filter topics", function() {
         const iface = new Interface([
             "event Signed(int8 indexed value)",
             "event Unsigned(uint256 indexed value)"
         ]);
         assert.throws(() => iface.encodeFilterTopics("Signed", [ -129 ]), (error) => isError(error, "INVALID_ARGUMENT"));
+        assert.throws(() => iface.encodeFilterTopics("Signed", [ 128 ]), (error) => isError(error, "INVALID_ARGUMENT"));
         assert.throws(() => iface.encodeFilterTopics("Unsigned", [ -1 ]), (error) => isError(error, "NUMERIC_FAULT"));
     });
 
